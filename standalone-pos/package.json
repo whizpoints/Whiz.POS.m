@@ -1,0 +1,98 @@
+{
+  "name": "whizpoint-standalone-pos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhizPoint Standalone Single-Outlet Supermarket POS (Electron + local SQLite)",
+  "author": "WhizPoint",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs --dev",
+    "build": "node scripts/build.mjs",
+    "dist": "node scripts/build.mjs --dist",
+    "server": "node scripts/run-electron-node.mjs dist-server/index.cjs",
+    "doctor": "node scripts/doctor.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.1.5",
+    "adm-zip": "^0.6.1",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsbarcode": "^3.11.6",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-hot-toast": "^2.4.1",
+    "react-router-dom": "^6.28.0",
+    "socket.io-client": "^4.8.4",
+    "xlsx": "^0.18.5",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^24.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  },
+  "build": {
+    "appId": "com.whizpoint.standalone.pos",
+    "productName": "WhizPoint POS",
+    "asar": true,
+    "files": [
+      "dist-electron/**/*",
+      "dist-server/**/*",
+      "client/dist/**/*",
+      "package.json",
+      "!data/**",
+      "!release/**",
+      "!logs/**"
+    ],
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WhizPoint POS",
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/uninstallerIcon.ico",
+      "include": "build/uninstall-backup.nsh",
+      "installerHeaderIcon": "build/icon.ico"
+    }
+  }
+}

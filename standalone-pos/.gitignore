@@ -1,0 +1,11 @@
+node_modules/
+.cache/
+data/
+logs/
+release/
+dist-electron/
+dist-server/
+client/dist/
+*.log
+.env
+.DS_Store
