@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Search, Plus, Star, Edit2, Trash2, Mail, RefreshCw } from 'lucide-react';
 import CustomerModal from '../components/Customers/CustomerModal';
 import toast from 'react-hot-toast';
@@ -106,23 +106,23 @@ export default function Customers() {
     setIsModalOpen(true);
   };
 
+  const handleNew = () => {
+    setSelectedCustomer(null);
+    setIsModalOpen(true);
+  };
+
   const filteredCustomers = customers.filter((c: any) => {
     const q = search.trim().toLowerCase();
     const matches = !q || [c.name, c.phone, c.email].some((v) => String(v || '').toLowerCase().includes(q));
     if (!matches) return false;
     if (filter === 'VIP') return Number(c.loyaltyPoints || 0) >= 100 || Number(c.totalSpent || 0) >= 10000;
     if (filter === 'Recent') {
-      const t = c.updatedAt || c.createdAt;
+      const t = (c as any).updatedAt || c.createdAt;
       if (!t) return false;
       return (Date.now() - new Date(t).getTime()) < 30 * 24 * 60 * 60 * 1000;
     }
     return true;
   });
-
-  const handleNew = () => {
-    setSelectedCustomer(null);
-    setIsModalOpen(true);
-  };
 
   return (
     <div className="space-y-4 animate-in px-4 py-4 md:p-6">
@@ -227,7 +227,6 @@ export default function Customers() {
                     </div>
                     <div className="font-tabular font-semibold text-right shrink-0 text-sm">KES {c.totalSpent.toLocaleString()}</div>
                   </div>
-                  </div>
                   
                   <div className="flex justify-between items-center mt-2">
                     <span className="inline-flex items-center gap-1 text-[color:var(--accent-warning)] font-semibold bg-[color:var(--accent-warning)]/10 px-2 py-0.5 rounded-full text-xs">
@@ -251,7 +250,7 @@ export default function Customers() {
                 </div>
               ))
             ) : (
-              <div className="p-4 text-center text-[color:var(--text-muted)]">No customers found. Add your first customer.</div>
+              <div className="p-6 text-center text-[color:var(--text-muted)]">{isRefreshing ? 'Fetching latest customers...' : (customers.length === 0 ? 'No customers found. Add your first customer.' : 'No customers match your search/filter.')}</div>
             )}
           </div>
         </div>

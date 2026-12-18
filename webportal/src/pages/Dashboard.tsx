@@ -149,6 +149,26 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Quick actions */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <Link to="/dashboard/sales" className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 backdrop-blur-xl px-4 py-3 hover:border-sky-300 hover:shadow-sm transition-all">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sales</div>
+          <div className="mt-1 text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">View receipts <ArrowUpRight className="w-3.5 h-3.5 text-sky-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></div>
+        </Link>
+        <Link to="/dashboard/inventory" className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 backdrop-blur-xl px-4 py-3 hover:border-emerald-300 hover:shadow-sm transition-all">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Inventory</div>
+          <div className="mt-1 text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">Stock & receiving <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></div>
+        </Link>
+        <Link to="/dashboard/reports" className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 backdrop-blur-xl px-4 py-3 hover:border-violet-300 hover:shadow-sm transition-all">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reports</div>
+          <div className="mt-1 text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">PDF & insights <ArrowUpRight className="w-3.5 h-3.5 text-violet-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></div>
+        </Link>
+        <Link to="/dashboard/documents" className="group rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/50 backdrop-blur-xl px-4 py-3 hover:border-amber-300 hover:shadow-sm transition-all">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Documents</div>
+          <div className="mt-1 text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5">Quotes & invoices <ArrowUpRight className="w-3.5 h-3.5 text-amber-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></div>
+        </Link>
+      </div>
+
       {/* Liquid Glass Bento KPI Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3.5 sm:gap-4.5">
         
