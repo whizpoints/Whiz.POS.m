@@ -94,47 +94,47 @@ export default function Staff() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
         {staff.length === 0 ? (
-          <div className="col-span-full text-center py-8 text-[color:var(--text-muted)]">
+          <div className="col-span-full text-center py-10 text-[color:var(--text-muted)] glass-panel rounded-2xl">
             {isRefreshing ? 'Fetching latest staff...' : 'No staff members found'}
           </div>
         ) : (
           staff.map((employee) => (
-          <div key={employee.id} className="glass-card p-5 space-y-4">
-            <div className="flex justify-between items-start">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-[color:var(--accent-primary-soft)] flex items-center justify-center text-[color:var(--accent-primary)] font-bold text-lg">
-                  {employee.name.charAt(0)}
+          <div key={employee.id} className="glass-card p-5 space-y-4 min-w-0 overflow-hidden">
+            <div className="flex justify-between items-start gap-3 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-[color:var(--accent-primary-soft)] flex items-center justify-center text-[color:var(--accent-primary)] font-bold text-lg shrink-0">
+                  {(employee.name || '?').charAt(0).toUpperCase()}
                 </div>
-                <div>
-                  <h3 className="font-semibold text-[color:var(--text-primary)]">{employee.name}</h3>
-                  <p className="text-xs text-[color:var(--text-muted)]">{employee.id}</p>
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-[color:var(--text-primary)] truncate">{employee.name || 'Unnamed staff'}</h3>
+                  <p className="text-xs text-[color:var(--text-muted)] truncate" title={employee.id}>{employee.id}</p>
                 </div>
               </div>
-              <span className={`badge ${employee.status === 'Active' ? 'badge-success' : 'badge-muted'}`}>
-                {employee.status}
+              <span className={`badge shrink-0 ${(employee.status === 'Active' || !employee.status) ? 'badge-success' : 'badge-muted'}`}>
+                {employee.status || 'Active'}
               </span>
             </div>
             
-            <div className="space-y-2 text-sm text-[color:var(--text-secondary)]">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[color:var(--accent-tertiary)]" />
-                <span className="font-medium text-[color:var(--accent-tertiary)]">{employee.role}</span>
+            <div className="space-y-2.5 text-sm text-[color:var(--text-secondary)] min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldCheck className="w-4 h-4 text-[color:var(--accent-tertiary)] shrink-0" />
+                <span className="font-medium text-[color:var(--accent-tertiary)] truncate">{employee.role || 'Staff'}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[color:var(--text-muted)]" />
-                {employee.email}
+              <div className="flex items-center gap-2 min-w-0">
+                <Mail className="w-4 h-4 text-[color:var(--text-muted)] shrink-0" />
+                <span className="truncate block min-w-0" title={employee.email || ''}>{employee.email || 'No email'}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[color:var(--text-muted)]" />
-                {employee.phone}
+              <div className="flex items-center gap-2 min-w-0">
+                <Phone className="w-4 h-4 text-[color:var(--text-muted)] shrink-0" />
+                <span className="truncate block min-w-0">{employee.phone || 'No phone'}</span>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[color:var(--border-glass)] flex justify-end gap-2">
+            <div className="pt-3 border-t border-[color:var(--border-glass)] flex justify-end gap-2 flex-wrap">
               <button onClick={() => handleEdit(employee)} className="btn btn-secondary btn-sm inline-flex items-center gap-1.5"><Edit2 className="w-4 h-4" /> Edit</button>
-              <button onClick={() => handleDelete(employee.id)} className="btn btn-ghost btn-sm text-[color:var(--text-muted)] hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => handleDelete(employee.id)} className="btn btn-ghost btn-sm text-[color:var(--text-muted)] hover:text-red-500 inline-flex items-center gap-1.5"><Trash2 className="w-4 h-4" /></button>
             </div>
           </div>
           ))

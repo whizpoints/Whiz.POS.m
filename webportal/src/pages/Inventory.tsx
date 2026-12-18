@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+﻿import { useState, useRef, useEffect } from 'react';
 
 
 
@@ -72,7 +72,17 @@ export default function Inventory() {
 
   });
 
-  const [receiveDestination, setReceiveDestination] = useState<'STORE' | 'SHARED' | 'OUTLET'>('STORE');
+  const [receiveDestination, setReceiveDestination] = useState<'STORE' | 'SHARED' | 'OUTLET'>(() => {
+    try {
+      const saved = localStorage.getItem('whiz-receive-destination');
+      if (saved === 'SHARED' || saved === 'STORE' || saved === 'OUTLET') return saved;
+    } catch {}
+    return 'STORE';
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem('whiz-receive-destination', receiveDestination); } catch {}
+  }, [receiveDestination]);
 
   const [receiveSearch, setReceiveSearch] = useState('');
 
@@ -124,7 +134,11 @@ export default function Inventory() {
 
         });
 
-        setReceiveDestination(hasStore && !isShared ? 'STORE' : 'SHARED');
+        // Only set default destination if the user hasn't chosen one before
+        const savedDest = localStorage.getItem('whiz-receive-destination');
+        if (!savedDest) {
+          setReceiveDestination(hasStore && !isShared ? 'STORE' : 'SHARED');
+        }
 
       }
 
@@ -1424,7 +1438,7 @@ export default function Inventory() {
 
                             <span>SKU: {p.sku}</span>
 
-                            {p.barcode && <span>• Barcode: {p.barcode}</span>}
+                            {p.barcode && <span>â€¢ Barcode: {p.barcode}</span>}
 
                             {p.category && <span className="text-gray-400">({p.category})</span>}
 
@@ -1584,6 +1598,8 @@ export default function Inventory() {
   );
 
 }
+
+
 
 
 

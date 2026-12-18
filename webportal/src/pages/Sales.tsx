@@ -14,6 +14,8 @@ export default function Sales() {
   const [emailReceiptId, setEmailReceiptId] = useState<string | null>(null);
   const [emailTo, setEmailTo] = useState('');
   const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'COMPLETED' | 'PENDING' | 'REFUNDED'>('ALL');
 
   useEffect(() => {
     // Show cached sales immediately
@@ -87,6 +89,45 @@ export default function Sales() {
     }
   };
 
+  const filteredSales = sales.filter((sale) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch = !q ||
+      String(sale.receiptNumber || '').toLowerCase().includes(q) ||
+      String(sale.customerPhone || '').toLowerCase().includes(q) ||
+      String(sale.customerName || '').toLowerCase().includes(q) ||
+      String(sale.paymentMethod || '').toLowerCase().includes(q);
+    const st = String(sale.status || '').toUpperCase();
+    const matchesStatus = statusFilter === 'ALL' || st === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  const totalFiltered = filteredSales.reduce((sum: number, r: any) => sum + (Number(r.totalAmount) || 0), 0);
+
+  const exportCsv = () => {
+    const rows = filteredSales.map((s: any) => ({
+      receiptNumber: s.receiptNumber || '',
+      customer: s.customerPhone || s.customerName || 'Walk-in',
+      amount: s.totalAmount ?? '',
+      paymentMethod: s.paymentMethod || '',
+      time: s.createdAt ? new Date(s.createdAt).toLocaleString() : '',
+      status: s.status || '',
+    }));
+    const header = ['Receipt No', 'Customer', 'Amount', 'Payment Method', 'Time', 'Status'];
+    const esc = (v: any) => {
+      const str = String(v ?? '');
+      return /[",\n]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    };
+    const csv = [header.join(','), ...rows.map(r => [r.receiptNumber, r.customer, r.amount, r.paymentMethod, r.time, r.status].map(esc).join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sales-' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Sales CSV exported');
+  };
+
   const handlePrint = (type: 'receipt' | 'invoice', id: string) => {
     const token = localStorage.getItem('whiz-token');
     const API_BASE_URL = window.location.protocol === 'file:' ? 'http://localhost:5050' : '';
@@ -110,11 +151,30 @@ export default function Sales() {
         </div>
       </div>
 
-      <div className="glass-panel overflow-hidden">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="glass-panel p-4 rounded-2xl">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">Visible sales</div>
+          <div className="text-xl font-black font-mono text-[color:var(--text-primary)] mt-1">KES {totalFiltered.toLocaleString()}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">Receipts</div>
+          <div className="text-xl font-black font-mono text-[color:var(--text-primary)] mt-1">{filteredSales.length}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">Completed</div>
+          <div className="text-xl font-black font-mono text-emerald-600 mt-1">{filteredSales.filter((x:any)=>String(x.status).toUpperCase()==='COMPLETED').length}</div>
+        </div>
+        <div className="glass-panel p-4 rounded-2xl">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[color:var(--text-muted)]">Avg ticket</div>
+          <div className="text-xl font-black font-mono text-[color:var(--text-primary)] mt-1">KES {filteredSales.length ? Math.round(totalFiltered/filteredSales.length).toLocaleString() : 0}</div>
+        </div>
+      </div>
+
+      <div className="glass-panel overflow-hidden rounded-2xl">
         <div className="p-4 border-b border-[color:var(--border-glass)] flex flex-col sm:flex-row gap-4 justify-between">
           <div className="relative max-w-md w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--text-muted)]" />
-            <input type="text" placeholder="Search receipt number or customer..." className="input !pl-9" />
+            <input type="text" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search receipt, customer, or method..." className="input !pl-9" />
           </div>
         </div>
         <div className="hidden md:block table-scroll">

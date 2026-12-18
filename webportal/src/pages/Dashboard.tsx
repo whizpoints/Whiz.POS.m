@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { 
   ArrowUpRight, Activity, Receipt, CreditCard, DollarSign, 
   Smartphone, Wallet, Users, TrendingUp, Sparkles, RefreshCw, Eye, Printer 
@@ -449,7 +449,7 @@ export default function Dashboard() {
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">Live transactions uploaded from local POS terminals</p>
             </div>
-            <Link to="/sales" className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+            <Link to="/dashboard/sales" className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
               View All <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -498,7 +498,7 @@ export default function Dashboard() {
                     </td>
                     <td className="py-3 px-3 text-right">
                       <Link 
-                        to="/sales" 
+                        to="/dashboard/sales" 
                         className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors inline-block"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -514,3 +514,4 @@ export default function Dashboard() {
     </div>
   );
 }
+

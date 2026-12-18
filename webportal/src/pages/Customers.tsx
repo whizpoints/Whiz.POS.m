@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Search, Plus, Star, Edit2, Trash2, Mail, RefreshCw } from 'lucide-react';
 import CustomerModal from '../components/Customers/CustomerModal';
 import toast from 'react-hot-toast';
@@ -17,6 +17,8 @@ export default function Customers() {
   const [emailBody, setEmailBody] = useState('');
   const [isSendingEmail, setIsSendingEmail] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<any>(null);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'All' | 'VIP' | 'Recent'>('All');
 
   useEffect(() => {
     fetchCustomers();
@@ -104,6 +106,19 @@ export default function Customers() {
     setIsModalOpen(true);
   };
 
+  const filteredCustomers = customers.filter((c: any) => {
+    const q = search.trim().toLowerCase();
+    const matches = !q || [c.name, c.phone, c.email].some((v) => String(v || '').toLowerCase().includes(q));
+    if (!matches) return false;
+    if (filter === 'VIP') return Number(c.loyaltyPoints || 0) >= 100 || Number(c.totalSpent || 0) >= 10000;
+    if (filter === 'Recent') {
+      const t = c.updatedAt || c.createdAt;
+      if (!t) return false;
+      return (Date.now() - new Date(t).getTime()) < 30 * 24 * 60 * 60 * 1000;
+    }
+    return true;
+  });
+
   const handleNew = () => {
     setSelectedCustomer(null);
     setIsModalOpen(true);
@@ -128,11 +143,11 @@ export default function Customers() {
           <div className="flex items-center justify-between gap-3 p-3 border-b border-[color:var(--border-glass)]">
             <div className="search-box flex-1 max-w-md" style={{ minWidth: 0 }}>
               <Search />
-              <input placeholder="Search name, phone, or email..." />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, phone, or email..." />
             </div>
             <div className="flex items-center gap-1 flex-wrap">
-              {['All', 'VIP', 'Recent'].map((c, i) => (
-                <button key={c} className={`chip ${i === 0 ? 'active' : ''}`}>{c}</button>
+              {(['All', 'VIP', 'Recent'] as const).map((c) => (
+                <button key={c} onClick={() => setFilter(c)} className={`chip ${filter === c ? 'active' : ''}`}>{c}</button>
               ))}
             </div>
           </div>
@@ -149,8 +164,8 @@ export default function Customers() {
                 </tr>
               </thead>
               <tbody>
-                {customers.length > 0 ? (
-                  customers.map(c => (
+                {filteredCustomers.length > 0 ? (
+                  filteredCustomers.map((c: any) => (
                     <tr key={c.id}>
                       <td>
                         <div className="flex items-center gap-2.5">
@@ -189,7 +204,7 @@ export default function Customers() {
                     </tr>
                   ))
                 ) : (
-                  <tr><td colSpan={5} className="text-center py-8 text-[color:var(--text-muted)]">{isRefreshing ? 'Fetching latest customers...' : 'No customers found. Add your first customer.'}</td></tr>
+                  <tr><td colSpan={5} className="text-center py-8 text-[color:var(--text-muted)]">{isRefreshing ? 'Fetching latest customers...' : (customers.length === 0 ? 'No customers found. Add your first customer.' : 'No customers match your search/filter.')}</td></tr>
                 )}
               </tbody>
             </table>
@@ -197,20 +212,21 @@ export default function Customers() {
 
           {/* Mobile Card View */}
           <div className="md:hidden divide-y divide-[color:var(--border-glass)]">
-            {customers.length > 0 ? (
-              customers.map(c => (
-                <div key={c.id} className="p-4 flex flex-col gap-2">
-                  <div className="flex justify-between items-start">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[color:var(--accent-tertiary)]/10 text-[color:var(--accent-tertiary)] font-bold text-xs">
+            {filteredCustomers.length > 0 ? (
+              filteredCustomers.map((c: any) => (
+                <div key={c.id} className="p-4 flex flex-col gap-2 min-w-0 overflow-hidden">
+                  <div className="flex justify-between items-start gap-3 min-w-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[color:var(--accent-tertiary)]/10 text-[color:var(--accent-tertiary)] font-bold text-xs shrink-0">
                         {c.name.slice(0, 2).toUpperCase()}
                       </div>
-                      <div>
-                        <div className="font-semibold text-gray-900">{c.name}</div>
-                        <div className="text-xs text-[color:var(--text-muted)]">{c.phone || 'No phone'} • {c.email || 'No email'}</div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-gray-900 truncate">{c.name}</div>
+                        <div className="text-xs text-[color:var(--text-muted)] truncate">{c.phone || 'No phone'} · {c.email || 'No email'}</div>
                       </div>
                     </div>
-                    <div className="font-tabular font-semibold text-right">KES {c.totalSpent.toLocaleString()}</div>
+                    <div className="font-tabular font-semibold text-right shrink-0 text-sm">KES {c.totalSpent.toLocaleString()}</div>
+                  </div>
                   </div>
                   
                   <div className="flex justify-between items-center mt-2">
