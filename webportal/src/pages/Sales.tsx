@@ -142,10 +142,7 @@ export default function Sales() {
           <p className="text-[color:var(--text-secondary)]">View all receipts, refunds, and transaction logs.</p>
         </div>
         <div className="flex gap-2">
-          <button className="btn btn-secondary">
-            <Filter className="w-4 h-4" /> Filter
-          </button>
-          <button className="btn btn-primary">
+          <button className="btn btn-primary" onClick={exportCsv}>
             <Download className="w-4 h-4" /> Export CSV
           </button>
         </div>
@@ -171,10 +168,18 @@ export default function Sales() {
       </div>
 
       <div className="glass-panel overflow-hidden rounded-2xl">
-        <div className="p-4 border-b border-[color:var(--border-glass)] flex flex-col sm:flex-row gap-4 justify-between">
+        <div className="p-4 border-b border-[color:var(--border-glass)] flex flex-col lg:flex-row gap-4 justify-between">
           <div className="relative max-w-md w-full">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[color:var(--text-muted)]" />
             <input type="text" value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search receipt, customer, or method..." className="input !pl-9" />
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Filter className="w-4 h-4 text-[color:var(--text-muted)]" />
+            {(['ALL','COMPLETED','PENDING','REFUNDED'] as const).map((st) => (
+              <button key={st} onClick={() => setStatusFilter(st)} className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${statusFilter===st ? 'bg-sky-600 text-white border-sky-600' : 'bg-white/60 text-[color:var(--text-secondary)] border-[color:var(--border-glass)] hover:bg-slate-50'}`}>
+                {st === 'ALL' ? 'All' : st.charAt(0) + st.slice(1).toLowerCase()}
+              </button>
+            ))}
           </div>
         </div>
         <div className="hidden md:block table-scroll">
